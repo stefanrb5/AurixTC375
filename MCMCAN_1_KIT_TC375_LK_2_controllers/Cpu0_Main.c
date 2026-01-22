@@ -23,42 +23,22 @@
  * COPYRIGHT HOLDERS OR ANYONE DISTRIBUTING THE SOFTWARE BE LIABLE FOR ANY DAMAGES OR OTHER LIABILITY, WHETHER IN 
  * CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS 
  * IN THE SOFTWARE.
- *********************************************************************************************************************/
- /*\title MCMCAN data transmission
- * \abstract MCMCAN is used to exchange data between two nodes, implemented in the same device using Loop-Back mode.
- * \description A CAN message is sent from CAN node 0 to CAN node 1 using Loop-Back mode. After the CAN message
- *              transmission, an interrupt is generated and an LED is turned on to confirm successful message
- *              transmission. Once the CAN message is successfully received by the CAN node 1, an interrupt is
- *              generated. Inside the interrupt service routine the content of the received CAN message is compared to
- *              the content of the transmitted CAN message. In case of a success, another LED is turned on to confirm
- *              successful message reception.
- *
- * \name MCMCAN_1_KIT_TC375_LK
- * \version V1.0.0
- * \board AURIX TC375 lite Kit, KIT_A2G_TC375_LITE, TC37xTP_A-Step
- * \keywords CAN, MCMCAN, AURIX, INTERRUPT, LOOP-BACK, MCMCAN_1
- * \documents https://www.infineon.com/aurix-expert-training/Infineon-AURIX_MCMCAN_1_KIT_TC375_LK-TR-v01_00_00-EN.pdf
- * \documents https://www.infineon.com/aurix-expert-training/TC37A_iLLD_UM_1_0_1_12_1.chm
- * \lastUpdated 2021-03-22
- *********************************************************************************************************************/
+ **********************************************************************************************************************
 
-/* -----------------------------------GENERALNO OPIS SOFTVERA - TODO: PROMENITI POSLE !------------------------------------------------------
+/* -----------------------------------GENERAL SOFTWARE DESCRIPTION------------------------------------------------------
  *
- * GENERISANA SU DVA MESSAGE OBJECT-A(MO) OD KOJIH SE JEDAN KORISTI ZA SLANJE A DRUGI ZA PRIMANJE PORUKA.SVAKI MO SE MORA
- * DEFINISATI DA LI JE PRIJEMNI ILI PREDAJNI KAO I DEFINICIJA MESSAGE ID-OVA KOJI SE OČEKUJE NA MAGISTRALI.PORUKA SE ŠALJE
- * IZ MO ZA SLANJE I MOŽE SE MENJATI NJEN SASTAV U FUNKCIJI transmit.TAKOĐE PORUKA SE PRIMA OD DRUGOG KONTROLERA I SMEŠTA U
- * DATI MO ZA PRIMANJE
+ * TWO MESSAGE OBJECTS (MOs) ARE USED: ONE FOR TRANSMITTING AND ONE FOR RECEIVING CAN MESSAGES.
+ * EACH MO IS CONFIGURED AS TRANSMIT OR RECEIVE, WITH THE EXPECTED MESSAGE ID ON THE BUS.
  *
- * KOD JE NAPRAVLJEN DA SE ISTI MOŽE KORISTITI I ZA DRUGU STRANU KOMUNIKACIJE TJ. DRUGI KONTROLER, MEDJUTIM TREBA VODITI
- * RAČUNA O KONSTANTI Computer KOJA SE DEFINIŠE U MULTICAN.h I NA JEDNOM RAČUNARU JE POTREBNO PODESITI NA VRENOST 1 A NA
- * DRUGOM NA VREDNOST 0.
+ * THE TRANSMIT MO SENDS MESSAGES PERIODICALLY USING THE transmitCanMessage() FUNCTION. 
+ * THE CONTENT OF THE TRANSMITTED MESSAGE CAN BE UPDATED BEFORE EACH TRANSMISSION.
  *
- * ZA DODATNO DEBAGOVANJE POGLEDATI REGISTRE MOSTAT1 I MOSTAT2 U KOJIMA SE NALAZE STANJA BITOVA POTREBNIH ZA ZA PRAVILAN RAD.
- * REGISTRI U KOJIMA OČEKUJEMO DA SE NALAZE PORUKE KOJE ŽELIMO DA POŠALJEMO I KOJE SMO PRIMILI SE NALAZE U CAN_MODATAH I CAN_MODATAL.
+ * THE RECEIVE MO STORES MESSAGES RECEIVED FROM THE OTHER CONTROLLER. 
+ * RECEIVED MESSAGES ARE COMPARED TO THE TRANSMITTED MESSAGE TO CONFIRM CORRECT RECEPTION.
  *
- * last modified 31.01.2024
- *
- * ---------------------------------------------------------------------------------------------------------------------
+ * FOR ADDITIONAL DEBUGGING, THE REGISTERS MOSTAT1 AND MOSTAT2 CAN BE CHECKED, 
+ * AS THEY CONTAIN BIT STATES REQUIRED FOR PROPER CAN OPERATION. 
+ * THE REGISTERS CONTAINING SENT AND RECEIVED MESSAGES ARE CAN_MODATAH AND CAN_MODATAL.
  */
 
 #include "Ifx_Types.h"
@@ -89,13 +69,9 @@ void core0_main(void)
     Driver_Port_Init();
     initMcmcan();
     initLeds();
-    //transmitCanMessage();
-
     while(1)
     {
-        Counter1++;
-
-
+            Counter1++;
             transmitCanMessage();
             appWaitMilliseconds(1000);
 

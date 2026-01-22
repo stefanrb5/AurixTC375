@@ -92,16 +92,17 @@ void canIsrRxHandler(void)
     }
 }
 
-/*----------------------------------INICIJALIZACIJA TRANSIVERA-------------------------------------------
+/*----------------------------------TRANSCEIVER INITIALIZATION-------------------------------------------
  *
- * Funkcija koja obezbedjuje inicijalizaciju transivera, pogledati na šemi pin P20.6
- * Bez transivera zamišljena CAN komunikacija neće raditi.
+ * This function performs the initialization of the CAN transceiver; see schematic pin P20.6.
+ * Without the transceiver, the intended CAN communication will not function.
  *
- * Za razliku od LOOP BACK MOD-a gde nije potrebna inicijalizacija, ovde se mora to uraditi jer
- * se očekuje poruka sa fizičke magistrale.
+ * Unlike Loop-Back mode, where transceiver initialization is not required, this initialization
+ * is mandatory here because CAN messages are expected from the physical CAN bus.
  *
  *--------------------------------------------------------------------------------------------------------
  */
+
 void Driver_Port_Init(void)
 {
     IfxPort_Pin_Config  pin26;
@@ -112,7 +113,6 @@ void Driver_Port_Init(void)
     IfxPort_setPinModeOutput(pin26.port, pin26.pinIndex, IfxPort_OutputMode_pushPull, IfxPort_OutputIdx_general);
     IfxPort_setPinLow(pin26.port, pin26.pinIndex);
 }
-
 IFX_CONST IfxCan_Can_Pins Can00_pins = {
        &IfxCan_TXD00_P20_8_OUT,   IfxPort_OutputMode_pushPull, // CAN00_TX
        &IfxCan_RXD00B_P20_7_IN,   IfxPort_InputMode_pullUp,    // CAN00_RX
@@ -138,7 +138,6 @@ void initMcmcan(void)
      * ==========================================================================================
      *  - load default CAN node configuration into configuration structure
      *
-     *  - set source CAN node in the "Loop-Back" mode (no external pins are used)
      *  - assign source CAN node to CAN node 0
      *
      *  - define the frame to be the transmitting one
@@ -153,11 +152,9 @@ void initMcmcan(void)
      */
     IfxCan_Can_initNodeConfig(&g_mcmcan.canNodeConfig, &g_mcmcan.canModule);
 
-//    g_mcmcan.canNodeConfig.busLoopbackEnabled = TRUE;
     g_mcmcan.canNodeConfig.busLoopbackEnabled = FALSE;
     g_mcmcan.canNodeConfig.nodeId = IfxCan_NodeId_0;
 
-//   g_mcmcan.canNodeConfig.frame.type = IfxCan_FrameType_transmit;
     g_mcmcan.canNodeConfig.frame.type = IfxCan_FrameType_transmitAndReceive;
 
     g_mcmcan.canNodeConfig.interruptConfig.transmissionCompletedEnabled = TRUE;
@@ -175,7 +172,6 @@ void initMcmcan(void)
      * ==========================================================================================
      *  - load default CAN node configuration into configuration structure
      *
-     *  - set destination CAN node in the "Loop-Back" mode (no external pins are used)
      *  - assign destination CAN node to CAN node 1
      *
      *  - define the frame to be the receiving one
@@ -193,12 +189,9 @@ void initMcmcan(void)
 
    // IfxCan_Can_initNodeConfig(&g_mcmcan.canNodeConfig, &g_mcmcan.canModule);
 
-    // g_mcmcan.canNodeConfig.busLoopbackEnabled = TRUE;
     g_mcmcan.canNodeConfig.busLoopbackEnabled = FALSE;
-    // g_mcmcan.canNodeConfig.nodeId = IfxCan_NodeId_1;
     g_mcmcan.canNodeConfig.nodeId = IfxCan_NodeId_0;
 
-    // g_mcmcan.canNodeConfig.frame.type = IfxCan_FrameType_receive;
     g_mcmcan.canNodeConfig.frame.type = IfxCan_FrameType_transmitAndReceive;
 
     g_mcmcan.canNodeConfig.interruptConfig.messageStoredToDedicatedRxBufferEnabled = TRUE;
@@ -292,7 +285,7 @@ void initLeds(void)
     IfxPort_setPinPadDriver(g_led1.port, g_led1.pinIndex, g_led1.padDriver);
     IfxPort_setPinPadDriver(g_led2.port, g_led2.pinIndex, g_led2.padDriver);
 }
-
+/* Function to wait before sending new message */
 void appWaitMilliseconds(uint32 milliseconds)
 {
     Ifx_TickTime ticksPerMs  = STM_FREQ_HZ / 1000ULL;
