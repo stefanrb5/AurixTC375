@@ -27,7 +27,7 @@ CAN_MESSAGE_ID1 = 0x888
 
 CAN_MESSAGE_ID2 = 0x777
 
-This configuration allows each board to transmit messages using one identifier while accepting and processing messages transmitted by the other board.
+This configuration allows each board to transmit messages using one identifier while accepting and processing messages transmitted by the other board. To define which board will be used there is BOARD - macro inside MCMCAN.h and it can be defined as 1 or 2 depending on which board is used.
 
 ## Introduction  
 MCMCAN is the new CAN interface replacing MultiCAN+ module from the AURIX&trade; TC2xx family.

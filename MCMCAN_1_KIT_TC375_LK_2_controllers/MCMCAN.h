@@ -42,8 +42,18 @@
 /*********************************************************************************************************************/
 /*------------------------------------------------------Macros-------------------------------------------------------*/
 /*********************************************************************************************************************/
-#define CAN_MESSAGE_ID1             (uint32)0x777           /* Message ID that will be used in arbitration phase    */
-#define CAN_MESSAGE_ID2             (uint32)0x888           /* Message ID that will be used in arbitration phase    */
+#define BOARD 2                                             /* This macro should define which board is used         */
+
+#if (BOARD == 1)
+
+#define CAN_MESSAGE_ID1   (uint32)0x777                     /* TX ID for Board 1 */
+#define CAN_MESSAGE_ID2   (uint32)0x888                     /* RX ID for Board 1 */
+
+#elif (BOARD == 2)
+
+#define CAN_MESSAGE_ID1   (uint32)0x888                     /* TX ID for Board 2 */
+#define CAN_MESSAGE_ID2   (uint32)0x777                     /* RX ID for Board 2 */
+#endif
 #define PIN5                        5                       /* LED1 used in TX ISR is connected to this pin         */
 #define PIN6                        6                       /* LED2 used in RX ISR is connected to this pin         */
 #define INVALID_RX_DATA_VALUE       0xA5                    /* Used to invalidate RX message data content           */
